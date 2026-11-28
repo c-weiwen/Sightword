@@ -1,0 +1,52 @@
+name: Make word audio
+
+# Run by hand from the Actions tab. Makes one ElevenLabs clip per word and opens a pull
+# request with the files. The key is read from the ELEVENLABS_API_KEY repository secret.
+on:
+  workflow_dispatch:
+    inputs:
+      words:
+        description: Which words
+        type: choice
+        options: [test, all]
+        default: test
+      voice:
+        description: ElevenLabs voice ID (George JBFqnCBsd6RMkjVDRZzb, Sarah EXAVITQu4vr4xnSDxMaL)
+        default: JBFqnCBsd6RMkjVDRZzb
+      redo:
+        description: Make every clip again, even ones that exist
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Make clips
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python tools/make_word_audio.py --set "${{ inputs.words }}" --voice "${{ inputs.voice }}" ${{ inputs.redo && '--redo' || '' }}
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain audio)" ]; then echo "No new clips."; exit 0; fi
+          branch="audio/words-${{ github.run_number }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add audio
+          git commit -m "Add ElevenLabs word audio (${{ inputs.words }} words, voice ${{ inputs.voice }})"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Add word audio (${{ inputs.words }} words)" \
+            --body "Clips made by the Make word audio workflow, run ${{ github.run_number }}. Listen to a few in audio/words/ before merging."

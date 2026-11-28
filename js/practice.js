@@ -5,6 +5,7 @@
 
 import { planSession, isNewWordDay, afterChildReading, applyReview, matchWord, dayKey, stageOf } from './schedule.js';
 import { openMic, closeMic, capture, canRecognise, tone } from './mic.js';
+import { sayWord } from './speech.js';
 
 const MAX_TRIES = 3;
 const PRAISE = ['You read it!', 'Great reading!', 'You got it!', 'Well read!'];
@@ -107,7 +108,7 @@ export function makePractice(ctx) {
     // A new word: hear the word, see the tricky part, then read it.
     function introPaint(item, w) {
       const tricky = w.graphemes.some((g) => g.heart);
-      const hearAll = (done) => speak(w.word, { onend: done });
+      const hearAll = (done) => sayWord(w.word, { onend: done });
       const goOn = h('button', {
         class: 'big', type: 'button',
         onclick: async () => { item.met = true; await saveSetting('session', { ...session }); paint(); },
@@ -161,7 +162,7 @@ export function makePractice(ctx) {
         else if (match === false && stageOf(p) !== 'known') await setProgress(w.word, afterChildReading(p, at, true));
 
         readBtn.replaceChildren(icon('mic'), 'Read it');
-        const hear = playButton('Hear the word', (done) => speak(w.word, { onend: done }), true);
+        const hear = playButton('Hear the word', (done) => sayWord(w.word, { onend: done }), true);
         const nextBtn = h('button', { class: 'btn next', type: 'button', onclick: next }, 'Next word');
         const again = h('button', { class: 'big soft', type: 'button', onclick: () => readPaint(item, w, tries) }, icon('mic'), 'Try again');
 
@@ -202,7 +203,7 @@ export function makePractice(ctx) {
         feedback.replaceChildren(sayRow('Read the word out loud, then tap to hear it.'));
         readBtn.remove();
         actions.replaceChildren(
-          playButton('Hear the word', (done) => speak(w.word, { onend: done }), true),
+          playButton('Hear the word', (done) => sayWord(w.word, { onend: done }), true),
           h('button', { class: 'btn next', type: 'button', onclick: next }, 'Next word'),
         );
       }
