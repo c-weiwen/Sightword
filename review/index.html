@@ -1,0 +1,172 @@
+<title>Sight Word Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: a header with the checks to make first, then a filterable grid of word cards. */
+:root {
+  --bg: #f7f5ef;
+  --surface: #ffffff;
+  --ink: #23262b;
+  --muted: #5f6570;
+  --line: #dcd8cc;
+  --accent: #2f6f8f;
+  --heart: #c2410c;
+  --heart-bg: #fff1e8;
+  --chip: #eef3f6;
+  --font-word: "Andika", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --surface: #202328; --ink: #eceae4; --muted: #a3a8b0; --line: #353a41;
+    --accent: #7fb8d4; --heart: #fb923c; --heart-bg: #3a2418; --chip: #263038; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191c; --surface: #202328; --ink: #eceae4; --muted: #a3a8b0; --line: #353a41;
+  --accent: #7fb8d4; --heart: #fb923c; --heart-bg: #3a2418; --chip: #263038; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 24px; }
+h1 { font-size: 1.75rem; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat { background: var(--chip); border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.checks { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+.checks ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 80ch; }
+.checks b { font-family: var(--font-word); }
+.key { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.9rem; color: var(--muted); align-items: center; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); padding-block: 8px; z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; border: 0; background: var(--surface); color: var(--ink); padding: 8px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 700; }
+input[type="search"] { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); min-width: 0; flex: 1 1 180px; max-width: 280px; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.group-title { font-size: 1rem; margin: 8px 0 0; color: var(--muted); font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.card.tricky { border-color: color-mix(in srgb, var(--heart) 45%, var(--line)); }
+.word { font-family: var(--font-word); font-size: 2rem; line-height: 1.1; letter-spacing: 0.04em; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.word small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted); letter-spacing: 0; white-space: nowrap; }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile { display: grid; justify-items: center; gap: 2px; min-width: 40px; padding: 4px 6px 6px; border-radius: 8px; background: var(--chip); position: relative; }
+.tile .l { font-family: var(--font-word); font-size: 1.35rem; line-height: 1.2; }
+.tile .s { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tile.heart { background: var(--heart-bg); outline: 2px solid var(--heart); }
+.tile.heart::before { content: "\2665"; position: absolute; top: -11px; font-size: 0.85rem; color: var(--heart); }
+.tile.quiet .l { opacity: 0.55; }
+.tile.quiet .s { font-style: italic; }
+.sentence { font-family: var(--font-word); font-size: 1.05rem; }
+.sentence mark { background: none; color: var(--accent); font-weight: 700; }
+.empty { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <h1>Sight word review</h1>
+    <p class="lead">Every word from the Dolch 4th grade sheet, split into its sounds in Singapore English. A heart marks the tricky part. Check the breakdowns and sentences, then tell me in the thread what to change.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="checks" aria-labelledby="checks-h">
+    <h2 id="checks-h">Check these first</h2>
+    <ul>
+      <li><b>centre</b>, <b>grey</b>, <b>Mr</b>, <b>Mrs</b>: changed from the sheet's American spelling (center, gray, Mr., Mrs.).</li>
+      <li><b>airplane</b>: kept as on the sheet. Say if you'd rather teach <b>aeroplane</b>.</li>
+      <li><b>poor</b>, <b>sure</b>: split with the "or" sound (as in fork). Some Singapore speakers say them closer to "pure".</li>
+      <li><b>bath</b>, <b>path</b>, <b>plant</b>, <b>half</b>, <b>banana</b>: the a says "ar", as in car.</li>
+      <li><b>lead</b>: taught as "lead the way" (rhymes with bead), because <b>led</b> is a separate word on the list.</li>
+      <li><b>dime</b>, <b>creek</b>, <b>pail</b>: American words that may be new to your child. Sentences explain them simply.</li>
+      <li><b>Mr</b>, <b>Mrs</b>: short forms that can't be sounded out, so the whole word is the tricky part.</li>
+      <li>Which words are tricky versus regular is my judgement. Any word can be moved later in the parent area.</li>
+    </ul>
+  </section>
+
+  <div class="key" aria-label="Key">
+    <span class="tile heart" style="display:inline-grid"><span class="l">ai</span><span class="s">/e/</span></span> tricky part
+    <span class="tile quiet" style="display:inline-grid"><span class="l">e</span><span class="s">works with a</span></span> e working with an earlier vowel, or a silent letter
+    <span>/&#601;/ is the soft "uh" sound, as in the a of about</span>
+  </div>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Show">
+      <button id="f-all" data-f="all" aria-pressed="true">All</button>
+      <button id="f-tricky" data-f="tricky" aria-pressed="false">Tricky</button>
+      <button id="f-regular" data-f="regular" aria-pressed="false">Regular, by pattern</button>
+    </div>
+    <input type="search" id="q" placeholder="Find a word" aria-label="Find a word">
+  </div>
+
+  <main id="list"><p class="empty">Loading words…</p></main>
+</div>
+
+<script>
+(function () {
+  var words = [], filter = 'all', query = '';
+  var list = document.getElementById('list');
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function soundLabel(g, all, i) {
+    if (g.splitPartner) {
+      for (var j = i - 1; j >= 0; j--) if (all[j].split) return 'works with ' + all[j].letters;
+      return 'works with vowel';
+    }
+    if (g.silent) return 'silent';
+    return '/' + g.sounds.join('/ /') + '/';
+  }
+  function card(w) {
+    var tiles = w.graphemes.map(function (g, i, all) {
+      var cls = 'tile' + (g.heart ? ' heart' : '') + (g.silent || g.splitPartner ? ' quiet' : '');
+      return '<span class="' + cls + '"><span class="l">' + esc(g.letters) + '</span><span class="s">' + esc(soundLabel(g, all, i)) + '</span></span>';
+    }).join('');
+    var re = new RegExp('\\b(' + w.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'i');
+    var sentence = esc(w.sentence).replace(re, '<mark>$1</mark>');
+    var n = w.soundCount + (w.soundCount === 1 ? ' sound' : ' sounds');
+    return '<article class="card ' + w.group + '"><div class="word">' + esc(w.word) + '<small>' + n + '</small></div><div class="tiles">' + tiles + '</div><div class="sentence">' + sentence + '</div></article>';
+  }
+  function render() {
+    var shown = words.filter(function (w) {
+      if (filter !== 'all' && w.group !== filter) return false;
+      return !query || w.word.toLowerCase().indexOf(query) !== -1;
+    });
+    if (!shown.length) { list.innerHTML = '<p class="empty">No words match.</p>'; return; }
+    if (filter === 'regular') {
+      var groups = {};
+      shown.forEach(function (w) { (groups[w.pattern] = groups[w.pattern] || []).push(w); });
+      var keys = Object.keys(groups).sort(function (a, b) { return groups[b].length - groups[a].length || a.localeCompare(b); });
+      list.innerHTML = keys.map(function (k) {
+        return '<h3 class="group-title">' + esc(k) + ' · ' + groups[k].length + '</h3><div class="grid">' + groups[k].map(card).join('') + '</div>';
+      }).join('');
+    } else {
+      list.innerHTML = '<div class="grid">' + shown.map(card).join('') + '</div>';
+    }
+  }
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      filter = b.dataset.f;
+      document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      render();
+    });
+  });
+  document.getElementById('q').addEventListener('input', function (e) { query = e.target.value.trim().toLowerCase(); render(); });
+
+  fetch('words.json').then(function (r) { return r.json(); }).then(function (data) {
+    words = data;
+    var t = data.filter(function (w) { return w.group === 'tricky'; }).length;
+    document.getElementById('stats').innerHTML =
+      '<span class="stat">' + data.length + ' words</span><span class="stat">' + t + ' tricky</span><span class="stat">' + (data.length - t) + ' regular</span>';
+    render();
+  }).catch(function () { list.innerHTML = '<p class="empty">The word list did not load. Reload the page to try again.</p>'; });
+})();
+</script>

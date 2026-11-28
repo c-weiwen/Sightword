@@ -1,0 +1,268 @@
+# Word source file: one word per line.
+# Format: word | graphemes | sentence
+# graphemes: letters:sound, separated by spaces. Sounds use the codes in data/sounds.json.
+#   *     heart: the tricky part of the word
+#   ^     the "e" that works with an earlier vowel (split digraph, as in bake)
+#   _     a silent letter
+#   a+b   one letter group spelling two sounds (x = k+s, qu = k+w)
+# Accent: Singapore English (non-rhotic, as in British English).
+above | a:ə b:b *o:u ve:v | The bird is above the tree.
+across | a:ə c:k r:r o:o ss:s | We ran across the road.
+address | a:a dd:d r:r e:e ss:s | Write your address here.
+ago | a:ə g:g o:oa | That was a long time ago.
+air | air:air | Birds fly in the air.
+airplane | air:air p:p l:l a:ai n:n e:^ | The airplane is in the sky.
+almost | a:or l:l m:m o:oa s:s t:t | I am almost done.
+also | a:or l:l s:s o:oa | I also like cats.
+ant | a:a n:n t:t | An ant is on my hand.
+awake | a:ə w:w a:ai k:k e:^ | The baby is awake.
+bad | b:b a:a d:d | The milk is bad.
+bake | b:b a:ai k:k e:^ | Let us bake a cake.
+banana | b:b a:ə n:n a:ar n:n a:ə | I ate a banana.
+bath | b:b a:ar th:th | The dog had a bath.
+beans | b:b ea:ee n:n s:z | I like beans and rice.
+beat | b:b ea:ee t:t | Can you beat the drum?
+began | b:b e:i g:g a:a n:n | The rain began at night.
+bend | b:b e:e n:n d:d | Bend your legs.
+beside | b:b e:i s:s i:igh d:d e:^ | Sit beside me.
+between | b:b e:i t:t w:w ee:ee n:n | The cat sat between us.
+bill | b:b i:i ll:l | Dad paid the bill.
+bit | b:b i:i t:t | The dog bit the bone.
+blow | b:b l:l ow:oa | Blow on the hot soup.
+bone | b:b o:oa n:n e:^ | The dog has a bone.
+born | b:b or:or n:n | The kitten was born today.
+bottom | b:b o:o tt:t o:ə m:m | It is at the bottom of the box.
+bowl | b:b ow:oa l:l | I have a bowl of rice.
+brave | b:b r:r a:ai v:v e:^ | The boy was very brave.
+breakfast | b:b r:r *ea:e k:k f:f a:ə s:s t:t | We eat breakfast at seven.
+brick | b:b r:r i:i ck:k | The wall is made of brick.
+broke | b:b r:r o:oa k:k e:^ | The cup broke.
+broken | b:b r:r o:oa k:k e:ə n:n | My toy is broken.
+brought | b:b r:r *ough:or t:t | Mum brought me a book.
+bug | b:b u:u g:g | A bug is on the leaf.
+building | b:b *ui:i l:l d:d i:i ng:ng | That building is tall.
+built | b:b *ui:i l:l t:t | We built a den.
+busy | b:b *u:i s:z y:ee | Mum is busy today.
+button | b:b u:u tt:t o:ə n:n | Press the red button.
+camp | c:k a:a m:m p:p | We went to camp.
+cap | c:k a:a p:p | He has a red cap.
+care | c:k are:air | Take care of the cat.
+careful | c:k are:air f:f u:uu l:l | Be careful on the steps.
+case | c:k a:ai s:s e:^ | Put it in the case.
+cause | c:k au:or se:z | Rain can cause floods.
+centre | c:s e:e n:n t:t *re:ə | Stand in the centre.
+chimney | ch:ch i:i m:m n:n ey:ee | Smoke came out of the chimney.
+chin | ch:ch i:i n:n | He hit his chin.
+city | c:s i:i t:t y:ee | Singapore is a city.
+clock | c:k l:l o:o ck:k | Look at the clock.
+cloud | c:k l:l ou:ow d:d | A cloud is in the sky.
+cook | c:k oo:uu k:k | Dad will cook dinner.
+cool | c:k oo:oo l:l | The water is cool.
+count | c:k ou:ow n:n t:t | Can you count to ten?
+country | c:k *ou:u n:n t:t r:r y:ee | Which country is this?
+course | c:k *our:or se:s | Of course you can come.
+cover | c:k *o:u v:v er:ə | Cover the pot.
+creek | c:k r:r ee:ee k:k | Fish swim in the creek.
+cross | c:k r:r o:o ss:s | Cross the road with Mum.
+cup | c:k u:u p:p | I have a cup of milk.
+dead | d:d *ea:e d:d | The plant is dead.
+dear | d:d ear:ear | Dear Gran, I miss you.
+deer | d:d eer:ear | A deer ran into the woods.
+desk | d:d e:e s:s k:k | My book is on the desk.
+different | d:d i:i ff:f e:ə r:r e:ə n:n t:t | The two hats are different.
+dime | d:d i:igh m:m e:^ | A dime is a coin.
+dirty | d:d ir:ur t:t y:ee | My hands are dirty.
+dream | d:d r:r ea:ee m:m | I had a good dream.
+drop | d:d r:r o:o p:p | Do not drop the egg.
+dry | d:d r:r y:igh | The towel is dry.
+dust | d:d u:u s:s t:t | There is dust on the shelf.
+early | *ear:ur l:l y:ee | I woke up early.
+east | ea:ee s:s t:t | The sun comes up in the east.
+edge | e:e dge:j | Do not stand at the edge.
+else | e:e l:l se:s | Who else is coming?
+enough | e:i n:n *ou:u *gh:f | I have enough food.
+even | e:ee v:v e:ə n:n | Four is an even number.
+eye | *eye:igh | I have something in my eye.
+family | f:f a:a m:m i:ə l:l y:ee | I love my family.
+feather | f:f *ea:e th:dh er:ə | The bird lost a feather.
+feel | f:f ee:ee l:l | I feel happy.
+felt | f:f e:e l:l t:t | I felt sad.
+few | f:f ew:y+oo | I have a few sweets.
+field | f:f *ie:ee l:l d:d | The cows are in the field.
+fight | f:f igh:igh t:t | Cats fight at night.
+finger | f:f i:i n:ng g:g er:ə | I cut my finger.
+foot | f:f oo:uu t:t | My foot hurts.
+fresh | f:f r:r e:e sh:sh | The bread is fresh.
+front | f:f r:r *o:u n:n t:t | Sit at the front.
+fur | f:f ur:ur | The cat has soft fur.
+gift | g:g i:i f:f t:t | This gift is for you.
+gold | g:g o:oa l:l d:d | The ring is gold.
+gone | g:g *o:o n:n e:_ | The cake is all gone.
+grey | g:g r:r ey:ai | The sky is grey.
+grew | g:g r:r ew:oo | The plant grew tall.
+hair | h:h air:air | She has long hair.
+half | h:h a:ar *l:_ f:f | I ate half the cake.
+hall | h:h a:or ll:l | We ran down the hall.
+hang | h:h a:a ng:ng | Hang your bag up.
+heavy | h:h *ea:e v:v y:ee | This box is heavy.
+herself | h:h er:ur s:s e:e l:l f:f | She did it herself.
+hid | h:h i:i d:d | The cat hid under the bed.
+himself | h:h i:i m:m s:s e:e l:l f:f | He did it himself.
+hole | h:h o:oa l:l e:^ | The dog dug a hole.
+hundred | h:h u:u n:n d:d r:r e:ə d:d | I can count to a hundred.
+hung | h:h u:u ng:ng | He hung up his coat.
+hungry | h:h u:u n:ng g:g r:r y:ee | I am hungry.
+kept | k:k e:e p:p t:t | I kept the shell.
+kick | k:k i:i ck:k | Kick the ball.
+kill | k:k i:i ll:l | Do not kill the bug.
+king | k:k i:i ng:ng | The king had a crown.
+kiss | k:k i:i ss:s | Give Mum a kiss.
+kitten | k:k i:i tt:t e:ə n:n | The kitten is small.
+knew | *kn:n ew:y+oo | I knew the answer.
+knife | *kn:n i:igh f:f e:^ | Use a knife and fork.
+knock | *kn:n o:o ck:k | Knock on the door.
+lake | l:l a:ai k:k e:^ | We swam in the lake.
+land | l:l a:a n:n d:d | The plane will land soon.
+lap | l:l a:a p:p | The cat sat on my lap.
+large | l:l ar:ar ge:j | That is a large dog.
+late | l:l a:ai t:t e:^ | Do not be late.
+lead | l:l ea:ee d:d | You can lead the way.
+leaf | l:l ea:ee f:f | A leaf fell down.
+learn | l:l *ear:ur n:n | I want to learn to swim.
+leave | l:l ea:ee ve:v | We leave at three.
+leaves | l:l ea:ee v:v e:_ s:z | The leaves are green.
+led | l:l e:e d:d | He led us home.
+left | l:l e:e f:f t:t | Turn left here.
+lift | l:l i:i f:f t:t | Can you lift this box?
+line | l:l i:igh n:n e:^ | Draw a line.
+listen | l:l i:i s:s *t:_ e:ə n:n | Listen to the bird.
+lost | l:l o:o s:s t:t | I lost my hat.
+loud | l:l ou:ow d:d | The music is loud.
+march | m:m ar:ar ch:ch | We march in a line.
+mark | m:m ar:ar k:k | There is a mark on my shirt.
+matter | m:m a:a tt:t er:ə | What is the matter?
+mean | m:m ea:ee n:n | Do not be mean.
+meat | m:m ea:ee t:t | The meat is hot.
+meet | m:m ee:ee t:t | Come and meet my dog.
+middle | m:m i:i dd:d le:l | Sit in the middle.
+Miss | m:m i:i ss:s | Miss Tan is my teacher.
+most | m:m *o:oa s:s t:t | I like red the most.
+mouth | m:m ou:ow th:th | Open your mouth.
+Mr | *mr:m+i+s+t+ə | Mr Lim is at the door.
+Mrs | *mrs:m+i+s+i+z | Mrs Lee has a cat.
+nap | n:n a:a p:p | The baby is having a nap.
+neck | n:n e:e ck:k | The giraffe has a long neck.
+need | n:n ee:ee d:d | I need a pen.
+nice | n:n i:igh c:s e:^ | That is a nice hat.
+nine | n:n i:igh n:n e:^ | I have nine pens.
+nothing | n:n *o:u th:th i:i ng:ng | There is nothing in the box.
+number | n:n u:u m:m b:b er:ə | Pick a number.
+outside | ou:ow t:t s:s i:igh d:d e:^ | Let us play outside.
+page | p:p a:ai g:j e:^ | Turn the page.
+pail | p:p ai:ai l:l | Fill the pail with sand.
+path | p:p a:ar th:th | Walk on the path.
+pay | p:p ay:ai | I will pay for it.
+peas | p:p ea:ee s:z | I like peas.
+pen | p:p e:e n:n | This pen is blue.
+pencil | p:p e:e n:n c:s i:ə l:l | My pencil is red.
+people | p:p *eo:ee p:p le:l | Lots of people came.
+pie | p:p ie:igh | I ate apple pie.
+piece | p:p *ie:ee ce:s | Can I have a piece?
+place | p:p l:l a:ai c:s e:^ | This is a nice place.
+plain | p:p l:l ai:ai n:n | The cake is plain.
+plant | p:p l:l a:ar n:n t:t | Water the plant.
+plate | p:p l:l a:ai t:t e:^ | Put it on a plate.
+pond | p:p o:o n:n d:d | Ducks swim in the pond.
+poor | p:p *oor:or | The poor dog is wet.
+pot | p:p o:o t:t | The pot is hot.
+press | p:p r:r e:e ss:s | Press the button.
+queen | qu:k+w ee:ee n:n | The queen sat down.
+question | qu:k+w e:e s:s *ti:ch o:ə n:n | Can I ask a question?
+quick | qu:k+w i:i ck:k | Be quick!
+quiet | qu:k+w i:igh e:ə t:t | Please be quiet.
+radio | r:r a:ai d:d i:ee o:oa | Turn on the radio.
+ready | r:r *ea:e d:d y:ee | Are you ready?
+real | r:r ea:ear l:l | Is that a real frog?
+remember | r:r e:i m:m e:e m:m b:b er:ə | I remember your name.
+rich | r:r i:i ch:ch | The man is rich.
+river | r:r i:i v:v er:ə | The boat is on the river.
+rock | r:r o:o ck:k | I sat on a rock.
+roof | r:r oo:oo f:f | The cat is on the roof.
+row | r:r ow:oa | Sit in the front row.
+sand | s:s a:a n:n d:d | I dug in the sand.
+save | s:s a:ai v:v e:^ | Save some for me.
+sea | s:s ea:ee | The sea is blue.
+seat | s:s ea:ee t:t | Take a seat.
+seem | s:s ee:ee m:m | You seem sad.
+seen | s:s ee:ee n:n | Have you seen my cat?
+send | s:s e:e n:n d:d | Send me a card.
+shake | sh:sh a:ai k:k e:^ | Shake my hand.
+shine | sh:sh i:igh n:n e:^ | The sun will shine.
+shook | sh:sh oo:uu k:k | The dog shook itself.
+should | sh:sh *oul:uu d:d | You should go to bed.
+shut | sh:sh u:u t:t | Shut the door.
+side | s:s i:igh d:d e:^ | Stand on this side.
+silver | s:s i:i l:l v:v er:ə | The spoon is silver.
+skin | s:s k:k i:i n:n | The sun is hot on my skin.
+sky | s:s k:k y:igh | The sky is blue.
+slip | s:s l:l i:i p:p | Do not slip on the wet floor.
+slow | s:s l:l ow:oa | The snail is slow.
+smile | s:s m:m i:igh l:l e:^ | Give me a smile.
+smoke | s:s m:m o:oa k:k e:^ | I can see smoke.
+soap | s:s oa:oa p:p | Wash with soap.
+socks | s:s o:o ck:k s:s | My socks are wet.
+soft | s:s o:o f:f t:t | The bed is soft.
+something | s:s *o:u m:m *e:_ th:th i:i ng:ng | I see something red.
+sometime | s:s *o:u m:m *e:_ t:t i:igh m:m e:^ | Come and play sometime.
+sound | s:s ou:ow n:n d:d | What was that sound?
+soup | s:s *ou:oo p:p | The soup is hot.
+space | s:s p:p a:ai c:s e:^ | The rocket went to space.
+spot | s:s p:p o:o t:t | The dog has a black spot.
+stairs | s:s t:t air:air s:z | Go up the stairs.
+stand | s:s t:t a:a n:n d:d | Stand up, please.
+station | s:s t:t a:ai *ti:sh o:ə n:n | The train is at the station.
+stay | s:s t:t ay:ai | Stay here with me.
+still | s:s t:t i:i ll:l | Sit still.
+sting | s:s t:t i:i ng:ng | A bee can sting.
+stood | s:s t:t oo:uu d:d | He stood up.
+story | s:s t:t or:or y:ee | Read me a story.
+straight | s:s t:t r:r *aigh:ai t:t | Draw a straight line.
+strong | s:s t:t r:r o:o ng:ng | Dad is strong.
+such | s:s u:u ch:ch | It was such a fun day.
+suit | s:s *ui:oo t:t | Dad has a new suit.
+supper | s:s u:u pp:p er:ə | We had soup for supper.
+suppose | s:s u:ə pp:p o:oa s:z e:^ | I suppose so.
+sure | *s:sh ure:or | Are you sure?
+sweep | s:s w:w ee:ee p:p | Sweep the floor.
+sweet | s:s w:w ee:ee t:t | The cake is sweet.
+teach | t:t ea:ee ch:ch | I can teach you.
+teeth | t:t ee:ee th:th | Brush your teeth.
+than | th:dh a:a n:n | I am taller than you.
+thin | th:th i:i n:n | The cat is thin.
+thought | th:th *ough:or t:t | I thought so.
+through | th:th r:r *ough:oo | We went through the gate.
+throw | th:th r:r ow:oa | Throw the ball.
+till | t:t i:i ll:l | Wait till I come.
+tired | t:t i:igh re:ə d:d | I am tired.
+trade | t:t r:r a:ai d:d e:^ | Let us trade cards.
+tried | t:t r:r ie:igh d:d | I tried my best.
+true | t:t r:r ue:oo | Is it true?
+twelve | t:t w:w e:e l:l ve:v | I have twelve eggs.
+wake | w:w a:ai k:k e:^ | Wake up!
+wall | w:w a:or ll:l | The wall is white.
+wave | w:w a:ai v:v e:^ | Wave to Gran.
+wear | w:w *ear:air | What will you wear?
+week | w:w ee:ee k:k | See you next week.
+west | w:w e:e s:s t:t | The sun sets in the west.
+wheel | wh:w ee:ee l:l | The bike has a flat wheel.
+while | wh:w i:igh l:l e:^ | Wait a while.
+whisper | wh:w i:i s:s p:p er:ə | Can you whisper?
+win | w:w i:i n:n | I want to win.
+wing | w:w i:i ng:ng | The bird hurt its wing.
+winter | w:w i:i n:n t:t er:ə | It is cold in winter.
+without | w:w i:i th:dh ou:ow t:t | I went without my coat.
+wonder | w:w *o:u n:n d:d er:ə | I wonder why.
+wool | w:w oo:uu l:l | The hat is made of wool.
+world | w:w *or:ur l:l d:d | The world is big.
+yard | y:y ar:ar d:d | The dog is in the yard.
+yet | y:y e:e t:t | Is it time yet?
