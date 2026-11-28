@@ -34,7 +34,7 @@ const ICONS = {
 };
 const icon = (name) => h('span', { html: ICONS[name], style: 'display:contents' });
 
-const APP_VERSION = 6; // keep in step with VERSION in sw.js
+const APP_VERSION = 7; // keep in step with VERSION in sw.js
 
 // ---------- state ----------
 const DEFAULT_SETTINGS = {
@@ -46,9 +46,11 @@ const DEFAULT_SETTINGS = {
   wordCheckDone: false,
   lastBackup: null,
   speechCheck: true,
+  testMode: true, // 40 words while testing; turn off in the parent area for all 260
 };
 let settings = { ...DEFAULT_SETTINGS };
-let words = [];
+let allWords = [];
+let words = []; // the words in use: all of them, or the smaller test set
 let progress = {};
 let parentUnlocked = false;
 const check = makeCheck({
@@ -78,6 +80,30 @@ async function setProgress(word, value) {
 }
 function applyFont() {
   document.documentElement.dataset.font = settings.font === 'opendyslexic' ? 'opendyslexic' : 'andika';
+}
+
+// A smaller list for testing: 12 tricky words, and 28 regular words from the 4 biggest spelling patterns,
+// so every part of the app (groups, start choice, sessions) still has something to show.
+const TEST_SIZE = 40;
+function testSet(all) {
+  const tricky = all.filter((w) => w.group === 'tricky').slice(0, 12);
+  const byPattern = new Map();
+  for (const w of all) {
+    if (w.group === 'tricky') continue;
+    const k = w.pattern || 'other';
+    if (!byPattern.has(k)) byPattern.set(k, []);
+    byPattern.get(k).push(w);
+  }
+  const groups = [...byPattern.values()].sort((a, b) => b.length - a.length);
+  const regular = [];
+  for (let i = 0; regular.length < TEST_SIZE - tricky.length && groups.some((g) => g[i]); i++) {
+    for (const g of groups.slice(0, 4)) if (g[i] && regular.length < TEST_SIZE - tricky.length) regular.push(g[i]);
+  }
+  const keep = new Set([...tricky, ...regular].map((w) => w.word));
+  return all.filter((w) => keep.has(w.word));
+}
+function applyWordSet() {
+  words = settings.testMode ? testSet(allWords) : allWords;
 }
 
 // ---------- PIN ----------
@@ -356,7 +382,13 @@ async function parentScreen() {
   function wordCheckCard() {
     const card = h('section', { class: 'card' }, h('h2', {}, 'Word check'));
     const sum = settings.checkSummary;
-    if (settings.wordCheckDone && sum) {
+    const unchecked = words.filter((w) => !progress[w.word]?.status).length;
+    if (settings.wordCheckDone && sum && unchecked) {
+      card.append(
+        h('p', {}, `${unchecked} words in the list have not been checked yet.`),
+        h('button', { class: 'btn', type: 'button', onclick: () => go('check') }, 'Check the new words'),
+      );
+    } else if (settings.wordCheckDone && sum) {
       const when = new Date(sum.doneAt).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
       card.append(
         h('p', {}, `Done on ${when}. Knows ${sum.known} words; ${sum.learn} to learn.`),
@@ -425,6 +457,7 @@ async function parentScreen() {
               await db.replaceAll('settings', data.settings);
               await db.replaceAll('progress', data.progress || {});
               await loadSettings();
+              applyWordSet();
               progress = await db.getAll('progress');
               applyFont();
               toast('Backup restored');
@@ -533,6 +566,16 @@ async function parentScreen() {
         h('button', { class: 'btn secondary', type: 'button', onclick: changePin }, 'Change PIN'),
       ),
       pinArea,
+      h('div', { class: 'field' },
+        h('span', {}, `Word list: ${settings.testMode ? `test set of ${words.length} words` : `all ${allWords.length} words`}`),
+        h('p', { class: 'note' }, settings.testMode
+          ? `Switching to all ${allWords.length} words keeps everything done so far. The word check then asks about the new words only.`
+          : 'The test set keeps 12 tricky and 28 regular words. Progress on the other words is kept for later.'),
+        h('div', { class: 'btn-row' }, h('button', {
+          class: 'btn secondary', type: 'button',
+          onclick: async () => { await saveSetting('testMode', !settings.testMode); applyWordSet(); toast(settings.testMode ? `Using the ${words.length}-word test set` : `Using all ${words.length} words`); render(); },
+        }, settings.testMode ? `Use all ${allWords.length} words` : `Use the ${TEST_SIZE}-word test set`)),
+      ),
     ),
   );
   screen.cleanup = () => pinCleanup?.();
@@ -579,8 +622,10 @@ async function start() {
   applyFont();
   try {
     const res = await fetch('data/words.json');
-    words = await res.json();
+    allWords = await res.json();
+    applyWordSet();
   } catch (e) {
+    allWords = [];
     words = [];
   }
   window.addEventListener('hashchange', render);

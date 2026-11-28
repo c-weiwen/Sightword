@@ -42,8 +42,20 @@ export function makeCheck(ctx) {
 
   async function state() {
     let s = getSettings().checkState;
-    if (!s) {
-      s = { step: 'sort', order: shuffled(getWords().map((w) => w.word)), index: 0 };
+    const inUse = new Set(getWords().map((w) => w.word));
+    const progress = getProgress();
+    const unchecked = getWords().filter((w) => !progress[w.word]?.status).map((w) => w.word);
+    if (!s || (s.step === 'done' && unchecked.length)) {
+      // A fresh check, or the word list grew after a finished check: only ask about words not yet checked.
+      s = { step: 'sort', order: shuffled(unchecked.length ? unchecked : [...inUse]), index: 0 };
+      await saveSetting('checkState', s);
+    } else if (s.step === 'sort' && s.order.some((w) => !inUse.has(w)) || s.step === 'sort' && unchecked.some((w) => !s.order.includes(w))) {
+      // The word list changed part-way through: keep the answers given, drop words no longer in use, add new ones.
+      const answered = s.order.slice(0, s.index).filter((w) => inUse.has(w));
+      const rest = s.order.slice(s.index).filter((w) => inUse.has(w) && !progress[w]?.status);
+      const added = unchecked.filter((w) => !answered.includes(w) && !rest.includes(w));
+      s = { ...s, order: [...answered, ...rest, ...shuffled(added)], index: answered.length, resting: false };
+      if (s.index >= s.order.length) s.step = 'group';
       await saveSetting('checkState', s);
     }
     return s;
@@ -97,7 +109,8 @@ export function makeCheck(ctx) {
       if (s.step !== 'sort') { screen.replaceWith(render(s)); return; }
       if (s.resting) { restPaint(); return; }
       const word = byWord[s.order[s.index]];
-      const known = Object.values(getProgress()).filter((p) => p?.status === 'known').length;
+      const progress = getProgress();
+      const known = words.filter((w) => progress[w.word]?.status === 'known').length;
       fill(screen, 
         header('Word check', 0),
         h('p', { class: 'note' }, 'Your child reads the word aloud. No timer and no rush. Tap Knows it if they read it correctly, or Not yet if they could not.'),
@@ -225,7 +238,7 @@ export function makeCheck(ctx) {
 
   async function finish(s, startGroup) {
     const progress = getProgress();
-    const all = Object.values(progress);
+    const all = getWords().map((w) => progress[w.word]);
     await saveSetting('checkSummary', {
       doneAt: Date.now(),
       known: all.filter((p) => p?.status === 'known').length,
