@@ -1,5 +1,5 @@
 // Keeps the app working offline. Bump VERSION whenever a cached file changes.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `sightword-${VERSION}`;
 const FILES = [
   './',

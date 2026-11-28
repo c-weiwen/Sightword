@@ -338,8 +338,6 @@ function parentScreen() {
       const when = new Date(sum.doneAt).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
       card.append(
         h('p', {}, `Done on ${when}. Knows ${sum.known} words; ${sum.learn} to learn.`),
-        sum.decodeScore != null ? h('p', {}, `Made-up words: ${sum.decodeScore} of ${sum.decodeTotal}.`) : null,
-        sum.decodeScore != null && sum.decodeScore < 7 ? h('p', { class: 'note' }, 'Below 7: your program suggests phonics teaching with an adult alongside this app.') : null,
       );
       const confirmArea = h('div');
       card.append(h('button', {
@@ -355,7 +353,7 @@ function parentScreen() {
       const s = settings.checkState;
       const started = s && s.step !== 'done';
       card.append(
-        h('p', {}, 'Sit with your child for about 20 minutes. They read each word; you tap Knows it or Not yet. You can pause and come back.'),
+        h('p', {}, 'Sit with your child for about 20 minutes. They read each word; you tap Knows it or Not yet. There is a rest stop every 20 words.'),
         h('button', { class: 'btn', type: 'button', onclick: () => go('check') }, started ? 'Continue word check' : 'Start word check'),
       );
     }
