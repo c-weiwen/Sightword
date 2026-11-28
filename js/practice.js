@@ -104,10 +104,10 @@ export function makePractice(ctx) {
       if (item.kind === 'new' && !item.met) introPaint(item, w); else readPaint(item, w);
     }
 
-    // A new word: hear it in a sentence, see the tricky part, then read it.
+    // A new word: hear the word, see the tricky part, then read it.
     function introPaint(item, w) {
       const tricky = w.graphemes.some((g) => g.heart);
-      const hearAll = (done) => speak(w.sentence, { onend: () => setTimeout(() => speak(w.word, { onend: done }), 350) });
+      const hearAll = (done) => speak(w.word, { onend: done });
       const goOn = h('button', {
         class: 'big', type: 'button',
         onclick: async () => { item.met = true; await saveSetting('session', { ...session }); paint(); },
@@ -120,7 +120,7 @@ export function makePractice(ctx) {
         playButton('Hear it', hearAll, true),
         goOn,
       );
-      speak('A new word! Listen.', { onend: () => hearAll() });
+      setTimeout(() => hearAll(), 300);
     }
 
     // Read the word aloud.
