@@ -34,7 +34,7 @@ const ICONS = {
 };
 const icon = (name) => h('span', { html: ICONS[name], style: 'display:contents' });
 
-const APP_VERSION = 8; // keep in step with VERSION in sw.js
+const APP_VERSION = 9; // keep in step with VERSION in sw.js
 
 // ---------- state ----------
 const DEFAULT_SETTINGS = {
