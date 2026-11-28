@@ -1,0 +1,222 @@
+[
+ {
+  "code": "s",
+  "ipa": "s",
+  "example": "sun"
+ },
+ {
+  "code": "z",
+  "ipa": "z",
+  "example": "zip"
+ },
+ {
+  "code": "t",
+  "ipa": "t",
+  "example": "tap"
+ },
+ {
+  "code": "d",
+  "ipa": "d",
+  "example": "dog"
+ },
+ {
+  "code": "p",
+  "ipa": "p",
+  "example": "pig"
+ },
+ {
+  "code": "b",
+  "ipa": "b",
+  "example": "bat"
+ },
+ {
+  "code": "k",
+  "ipa": "k",
+  "example": "cat"
+ },
+ {
+  "code": "g",
+  "ipa": "ɡ",
+  "example": "go"
+ },
+ {
+  "code": "m",
+  "ipa": "m",
+  "example": "man"
+ },
+ {
+  "code": "n",
+  "ipa": "n",
+  "example": "net"
+ },
+ {
+  "code": "ng",
+  "ipa": "ŋ",
+  "example": "ring"
+ },
+ {
+  "code": "f",
+  "ipa": "f",
+  "example": "fan"
+ },
+ {
+  "code": "v",
+  "ipa": "v",
+  "example": "van"
+ },
+ {
+  "code": "th",
+  "ipa": "θ",
+  "example": "thin"
+ },
+ {
+  "code": "dh",
+  "ipa": "ð",
+  "example": "this"
+ },
+ {
+  "code": "sh",
+  "ipa": "ʃ",
+  "example": "ship"
+ },
+ {
+  "code": "zh",
+  "ipa": "ʒ",
+  "example": "treasure"
+ },
+ {
+  "code": "ch",
+  "ipa": "tʃ",
+  "example": "chin"
+ },
+ {
+  "code": "j",
+  "ipa": "dʒ",
+  "example": "jam"
+ },
+ {
+  "code": "h",
+  "ipa": "h",
+  "example": "hat"
+ },
+ {
+  "code": "l",
+  "ipa": "l",
+  "example": "leg"
+ },
+ {
+  "code": "r",
+  "ipa": "r",
+  "example": "red"
+ },
+ {
+  "code": "w",
+  "ipa": "w",
+  "example": "wet"
+ },
+ {
+  "code": "y",
+  "ipa": "j",
+  "example": "yes"
+ },
+ {
+  "code": "a",
+  "ipa": "æ",
+  "example": "cat"
+ },
+ {
+  "code": "e",
+  "ipa": "e",
+  "example": "bed"
+ },
+ {
+  "code": "i",
+  "ipa": "ɪ",
+  "example": "pin"
+ },
+ {
+  "code": "o",
+  "ipa": "ɒ",
+  "example": "hot"
+ },
+ {
+  "code": "u",
+  "ipa": "ʌ",
+  "example": "cup"
+ },
+ {
+  "code": "uu",
+  "ipa": "ʊ",
+  "example": "book"
+ },
+ {
+  "code": "ai",
+  "ipa": "eɪ",
+  "example": "rain"
+ },
+ {
+  "code": "ee",
+  "ipa": "iː",
+  "example": "see"
+ },
+ {
+  "code": "igh",
+  "ipa": "aɪ",
+  "example": "night"
+ },
+ {
+  "code": "oa",
+  "ipa": "əʊ",
+  "example": "boat"
+ },
+ {
+  "code": "oo",
+  "ipa": "uː",
+  "example": "moon"
+ },
+ {
+  "code": "ar",
+  "ipa": "ɑː",
+  "example": "car"
+ },
+ {
+  "code": "or",
+  "ipa": "ɔː",
+  "example": "fork"
+ },
+ {
+  "code": "ur",
+  "ipa": "ɜː",
+  "example": "fur"
+ },
+ {
+  "code": "ow",
+  "ipa": "aʊ",
+  "example": "cow"
+ },
+ {
+  "code": "oi",
+  "ipa": "ɔɪ",
+  "example": "coin"
+ },
+ {
+  "code": "ear",
+  "ipa": "ɪə",
+  "example": "ear"
+ },
+ {
+  "code": "air",
+  "ipa": "eə",
+  "example": "hair"
+ },
+ {
+  "code": "ure",
+  "ipa": "ʊə",
+  "example": "pure"
+ },
+ {
+  "code": "ə",
+  "ipa": "ə",
+  "example": "the a in about"
+ }
+]
