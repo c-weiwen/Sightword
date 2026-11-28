@@ -34,6 +34,8 @@ const ICONS = {
 };
 const icon = (name) => h('span', { html: ICONS[name], style: 'display:contents' });
 
+const APP_VERSION = 6; // keep in step with VERSION in sw.js
+
 // ---------- state ----------
 const DEFAULT_SETTINGS = {
   pinHash: null,
@@ -486,7 +488,7 @@ async function parentScreen() {
       h('h1', { class: 'title', tabindex: '-1' }, 'Parent area'),
       h('button', { class: 'icon-btn', type: 'button', onclick: () => { parentUnlocked = false; go('home'); } }, icon('lock'), 'Lock'),
     ),
-    h('p', { class: 'note' }, 'Everything here stays on this device. Export a backup each week in case the device is lost or reset.'),
+    h('p', { class: 'note' }, `Everything here stays on this device. Export a backup each week in case the device is lost or reset. App version ${APP_VERSION}.`),
     h('div', { class: 'grid2' },
       wordCheckCard(),
       h('section', { class: 'card' },
@@ -586,7 +588,17 @@ async function start() {
   render();
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // When a new version is published, switch to it straight away instead of waiting for a second restart.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
   }
 }
 
