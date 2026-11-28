@@ -1,5 +1,6 @@
 import * as db from './db.js';
 import { speak, stop as stopSpeech } from './speech.js';
+import { makeCheck } from './check.js';
 
 // ---------- small DOM helper ----------
 function h(tag, attrs = {}, ...kids) {
@@ -42,6 +43,11 @@ let settings = { ...DEFAULT_SETTINGS };
 let words = [];
 let progress = {};
 let parentUnlocked = false;
+const check = makeCheck({
+  h: (...a) => h(...a), icon: (n) => icon(n), sayRow: (...a) => sayRow(...a), toast: (m) => toast(m), speak, db,
+  go: (r) => go(r), getSettings: () => settings, saveSetting: (k, v) => saveSetting(k, v),
+  getWords: () => words, getProgress: () => progress, setProgress: (w, v) => setProgress(w, v),
+});
 let idleTimer = null;
 const app = document.getElementById('app');
 
@@ -52,6 +58,10 @@ async function loadSettings() {
 async function saveSetting(key, value) {
   settings[key] = value;
   await db.set('settings', key, value);
+}
+async function setProgress(word, value) {
+  progress[word] = value;
+  await db.set('progress', word, value);
 }
 function applyFont() {
   document.documentElement.dataset.font = settings.font === 'opendyslexic' ? 'opendyslexic' : 'andika';
@@ -321,6 +331,37 @@ function parentScreen() {
 
   const soon = (text) => h('span', { class: 'pill soon' }, text);
 
+  function wordCheckCard() {
+    const card = h('section', { class: 'card' }, h('h2', {}, 'Word check'));
+    const sum = settings.checkSummary;
+    if (settings.wordCheckDone && sum) {
+      const when = new Date(sum.doneAt).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
+      card.append(
+        h('p', {}, `Done on ${when}. Knows ${sum.known} words; ${sum.learn} to learn.`),
+        sum.decodeScore != null ? h('p', {}, `Made-up words: ${sum.decodeScore} of ${sum.decodeTotal}.`) : null,
+        sum.decodeScore != null && sum.decodeScore < 7 ? h('p', { class: 'note' }, 'Below 7: your program suggests phonics teaching with an adult alongside this app.') : null,
+      );
+      const confirmArea = h('div');
+      card.append(h('button', {
+        class: 'btn secondary', type: 'button',
+        onclick: () => confirmArea.replaceChildren(h('div', { class: 'card warn' },
+          h('p', {}, 'Start the word check again? This clears its answers.'),
+          h('div', { class: 'btn-row' },
+            h('button', { class: 'btn', type: 'button', onclick: async () => { await check.resetCheck(); go('check'); } }, 'Start again'),
+            h('button', { class: 'btn secondary', type: 'button', onclick: () => confirmArea.replaceChildren() }, 'Cancel'),
+          ))),
+      }, 'Redo word check'), confirmArea);
+    } else {
+      const s = settings.checkState;
+      const started = s && s.step !== 'done';
+      card.append(
+        h('p', {}, 'Sit with your child for about 20 minutes. They read each word; you tap Knows it or Not yet. You can pause and come back.'),
+        h('button', { class: 'btn', type: 'button', onclick: () => go('check') }, started ? 'Continue word check' : 'Start word check'),
+      );
+    }
+    return card;
+  }
+
   // Settings
   const nameInput = h('input', { type: 'text', id: 'set-name', autocomplete: 'off', maxlength: '24', value: settings.childName });
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -413,10 +454,7 @@ function parentScreen() {
     ),
     h('p', { class: 'note' }, 'Everything here stays on this device. Export a backup each week in case the device is lost or reset.'),
     h('div', { class: 'grid2' },
-      h('section', { class: 'card' },
-        h('h2', {}, 'Word check'), soon('Next update'),
-        h('p', {}, settings.wordCheckDone ? 'Done.' : 'Sit with your child for about 20 minutes. They read each word; you tap Knows or Not yet.'),
-      ),
+      wordCheckCard(),
       h('section', { class: 'card' },
         h('h2', {}, 'Recordings to review'), h('div', { class: 'stat' }, '0'), soon('Coming later'),
         h('p', {}, 'Listen to your child read, then tap Yes or Not yet. Only your Yes moves a word on.'),
@@ -464,24 +502,29 @@ function parentScreen() {
 }
 
 // ---------- routing ----------
-const ROUTES = ['home', 'letters', 'pin', 'parent', 'setup'];
+const ROUTES = ['home', 'letters', 'pin', 'parent', 'setup', 'check'];
+const PARENT_ROUTES = ['parent', 'check'];
 function go(route) {
   if (location.hash.slice(1) === route) render(); else location.hash = route;
 }
 function resetIdle() {
   clearTimeout(idleTimer);
-  if (parentUnlocked) idleTimer = setTimeout(() => { parentUnlocked = false; if (location.hash === '#parent') go('home'); }, 5 * 60 * 1000);
+  if (parentUnlocked) idleTimer = setTimeout(() => { parentUnlocked = false; if (PARENT_ROUTES.includes(location.hash.slice(1))) go('home'); }, 5 * 60 * 1000);
 }
-function render() {
+let renderToken = 0;
+async function render() {
   let route = location.hash.slice(1);
   if (!ROUTES.includes(route)) route = 'home';
   if (!settings.pinHash) route = 'setup';
   else if (route === 'setup') route = 'home';
-  if (route === 'parent' && !parentUnlocked) route = 'pin';
-  if (route !== 'parent') parentUnlocked = false;
+  if (PARENT_ROUTES.includes(route) && !parentUnlocked) route = 'pin';
+  if (!PARENT_ROUTES.includes(route)) parentUnlocked = false;
 
-  const screens = { home: homeScreen, letters: lettersScreen, pin: pinScreen, parent: parentScreen, setup: setupScreen };
-  const screen = screens[route]();
+  const screens = { home: homeScreen, letters: lettersScreen, pin: pinScreen, parent: parentScreen, setup: setupScreen, check: check.checkScreen };
+  const token = ++renderToken;
+  let screen = screens[route]();
+  if (screen instanceof Promise) screen = await screen;
+  if (token !== renderToken) return;
   show(screen);
   cleanup = screen.cleanup || null;
   resetIdle();
