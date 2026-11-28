@@ -161,7 +161,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   });
   document.getElementById('q').addEventListener('input', function (e) { query = e.target.value.trim().toLowerCase(); render(); });
 
-  fetch('words.json').then(function (r) { return r.json(); }).then(function (data) {
+  fetch('words.json').then(function (r) { if (!r.ok) throw r; return r.json(); }).catch(function () { return fetch('../data/words.json').then(function (r) { return r.json(); }); }).then(function (data) {
     words = data;
     var t = data.filter(function (w) { return w.group === 'tricky'; }).length;
     document.getElementById('stats').innerHTML =
