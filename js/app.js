@@ -34,7 +34,7 @@ const ICONS = {
 };
 const icon = (name) => h('span', { html: ICONS[name], style: 'display:contents' });
 
-const APP_VERSION = 7; // keep in step with VERSION in sw.js
+const APP_VERSION = 8; // keep in step with VERSION in sw.js
 
 // ---------- state ----------
 const DEFAULT_SETTINGS = {
@@ -295,7 +295,7 @@ async function homeScreen() {
     h('div', { class: 'topbar' },
       sayRow(greeting, { big: true }),
     ),
-    sayRow(!ready ? 'Your grown-up will help you start.' : doneToday ? 'All done for today. Well done!' : 'Ready to practise?'),
+    sayRow(!ready ? 'Your grown-up will help you start.' : status === 'empty' ? 'No words to practise today.' : doneToday ? 'All done for today. Well done!' : 'Ready to practise?'),
     start,
     startMsg,
     h('div', { class: 'card' },
@@ -528,6 +528,20 @@ async function parentScreen() {
         h('h2', {}, 'Recordings to review'), h('div', { class: 'stat' }, String(toListen)),
         h('p', {}, 'Listen to your child read, then tap That was right or Not yet. Only your answer moves a word on.'),
         h('button', { class: 'btn', type: 'button', onclick: () => go('listen') }, toListen ? 'Listen now' : 'Open recordings'),
+      ),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Practice'),
+        h('p', {}, settings.wordCheckDone
+          ? 'Your child taps Start on the home screen. Each word is read aloud and recorded.'
+          : 'Practice opens once the word check is finished.'),
+        settings.wordCheckDone ? h('button', {
+          class: 'btn secondary', type: 'button',
+          onclick: async () => {
+            const s = await practice.newSessionNow();
+            toast(s.items.length ? `New session ready: ${s.items.length} words. Tap Start on the home screen.` : 'No words to practise right now.');
+            render();
+          },
+        }, 'Start a new session now') : null,
       ),
       h('section', { class: 'card' },
         h('h2', {}, 'Words to approve'), h('div', { class: 'stat' }, `${words.length - approved}`),

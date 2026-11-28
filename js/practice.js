@@ -18,11 +18,12 @@ export function makePractice(ctx) {
   async function todaysSession() {
     const s = getSettings();
     const today = dayKey(Date.now());
-    if (s.session?.date === today) return s.session;
-    const plan = planSession({
-      words: getWords(), progress: getProgress(), newWordsToday: isNewWordDay(s.sessionDays),
-      groupKey: groupOf, startGroup: s.startGroup, currentGroup: s.currentGroup,
-    });
+    // Reuse today's session, unless it came out empty (then plan again: words may have been added since).
+    if (s.session?.date === today && (s.session.items.length || s.session.done)) return s.session;
+    const base = { words: getWords(), progress: getProgress(), groupKey: groupOf, startGroup: s.startGroup, currentGroup: s.currentGroup };
+    let plan = planSession({ ...base, newWordsToday: isNewWordDay(s.sessionDays) });
+    // Nothing due and no new words today (a weekend or review day): bring in new words anyway rather than show an empty session.
+    if (!plan.items.length) plan = planSession({ ...base, newWordsToday: true });
     const session = { date: today, items: plan.items, index: 0, done: false };
     await saveSetting('currentGroup', plan.currentGroup ?? null);
     await saveSetting('session', session);
@@ -336,5 +337,11 @@ export function makePractice(ctx) {
     return Object.values(all).filter((r) => !r.reviewed).length;
   }
 
-  return { practiceScreen, listenScreen, sessionStatus, pendingCount };
+  // For the parent area: plan a fresh session now, even if today's is finished.
+  async function newSessionNow() {
+    await saveSetting('session', null);
+    return todaysSession();
+  }
+
+  return { practiceScreen, listenScreen, sessionStatus, pendingCount, newSessionNow };
 }
