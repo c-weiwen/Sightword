@@ -7,6 +7,7 @@
 export const MADE_UP_WORDS = ['vap', 'shom', 'steg', 'lut', 'fim', 'chab', 'blen', 'grop', 'thid', 'spum'];
 export const DECODE_CUTOFF = 7; // the program's proposed cutoff, not a validated one
 export const RECHECK_DAYS = 28; // known words are checked again after 4 weeks
+export const ROUND = 20; // a rest stop after every 20 words
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -84,11 +85,13 @@ export function makeCheck(ctx) {
       });
       s.index += 1;
       if (s.index >= total) s.step = 'decode';
+      else if (s.index % ROUND === 0) s.resting = true;
       await saveState(s);
       paint();
     });
     const back = once(async () => {
       if (s.index === 0) return;
+      s.resting = false;
       s.index -= 1;
       await saveState(s);
       paint();
@@ -96,6 +99,7 @@ export function makeCheck(ctx) {
 
     function paint() {
       if (s.step !== 'sort') { screen.replaceWith(render(s)); return; }
+      if (s.resting) { restPaint(); return; }
       const word = byWord[s.order[s.index]];
       const known = Object.values(getProgress()).filter((p) => p?.status === 'known').length;
       fill(screen, 
@@ -113,6 +117,33 @@ export function makeCheck(ctx) {
           h('button', { class: 'btn secondary', type: 'button', disabled: s.index === 0, onclick: back }, 'Go back one word'),
         ),
         h('p', { class: 'note' }, 'You can pause at any time. The app remembers where you stopped.'),
+      );
+      screen.querySelector('.title')?.focus();
+    }
+    function restPaint() {
+      const rounds = Math.ceil(total / ROUND);
+      const done = s.index / ROUND;
+      const go_on = async (stop) => {
+        s.resting = false;
+        await saveState(s);
+        if (stop) { toast('Saved. Carry on another time.'); go('parent'); } else paint();
+      };
+      fill(screen,
+        header('Word check', 0),
+        h('div', { class: 'meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(s.index), 'aria-label': 'Words checked' },
+          h('span', { style: `width:${(s.index / total) * 100}%` })),
+        h('div', { class: 'card rest' },
+          sayRow('Great reading! Time for a little rest.', { big: true }),
+          h('p', { class: 'muted' }, `Round ${done} of ${rounds} done. ${total - s.index} words left.`),
+        ),
+        h('div', { class: 'answer-row' },
+          h('button', { class: 'answer yes', type: 'button', onclick: () => go_on(false) }, 'Keep going'),
+          h('button', { class: 'answer', type: 'button', onclick: () => go_on(true) }, 'Stop for today'),
+        ),
+        h('div', { class: 'btn-row' },
+          h('button', { class: 'btn secondary', type: 'button', onclick: back }, 'Go back one word'),
+        ),
+        h('p', { class: 'note' }, 'Stop whenever your child is tired or upset. The app carries on from here next time.'),
       );
       screen.querySelector('.title')?.focus();
     }
