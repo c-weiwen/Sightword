@@ -1,6 +1,7 @@
 import * as db from './db.js';
 import { speak, stop as stopSpeech } from './speech.js';
-import { makeCheck } from './check.js';
+import { makeCheck, groupOf } from './check.js';
+import { makePractice } from './practice.js';
 
 // ---------- small DOM helper ----------
 function h(tag, attrs = {}, ...kids) {
@@ -25,6 +26,10 @@ const ICONS = {
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   letters: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" font-family="Andika, sans-serif">Aa</text></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.5"/><rect x="13.5" y="5" width="4" height="14" rx="1.5"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>',
   erase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>',
 };
 const icon = (name) => h('span', { html: ICONS[name], style: 'display:contents' });
@@ -38,6 +43,7 @@ const DEFAULT_SETTINGS = {
   sessionDays: [1, 2, 3, 4, 5], // Monday to Friday
   wordCheckDone: false,
   lastBackup: null,
+  speechCheck: true,
 };
 let settings = { ...DEFAULT_SETTINGS };
 let words = [];
@@ -45,6 +51,11 @@ let progress = {};
 let parentUnlocked = false;
 const check = makeCheck({
   h: (...a) => h(...a), icon: (n) => icon(n), sayRow: (...a) => sayRow(...a), toast: (m) => toast(m), speak, db,
+  go: (r) => go(r), getSettings: () => settings, saveSetting: (k, v) => saveSetting(k, v),
+  getWords: () => words, getProgress: () => progress, setProgress: (w, v) => setProgress(w, v),
+});
+const practice = makePractice({
+  h: (...a) => h(...a), icon: (n) => icon(n), sayRow: (...a) => sayRow(...a), toast: (m) => toast(m), speak, db, groupOf,
   go: (r) => go(r), getSettings: () => settings, saveSetting: (k, v) => saveSetting(k, v),
   getWords: () => words, getProgress: () => progress, setProgress: (w, v) => setProgress(w, v),
 });
@@ -220,15 +231,17 @@ function setupScreen() {
   return wrap;
 }
 
-function homeScreen() {
+async function homeScreen() {
   const name = settings.childName;
   const greeting = name ? `Hi, ${name}!` : 'Hi there!';
   const secure = Object.values(progress).filter((p) => p && (p.envelope === 'secure' || p.envelope === 'mastered')).length;
   const ready = settings.wordCheckDone;
+  const status = ready ? await practice.sessionStatus() : 'nocheck';
+  const doneToday = status === 'done' || status === 'empty';
 
   const startMsg = h('p', { class: 'muted', role: 'status' });
   const start = h('button', {
-    class: 'big', type: 'button', 'aria-disabled': ready ? null : 'true',
+    class: 'big', type: 'button', 'aria-disabled': ready && !doneToday ? null : 'true',
     onclick: () => {
       if (!ready) {
         const text = 'First, a grown-up will do a word check with you.';
@@ -236,7 +249,13 @@ function homeScreen() {
         speak(text);
         return;
       }
-      toast('Practice comes in a later update.');
+      if (doneToday) {
+        const text = status === 'empty' ? 'No words to practise today. Come back next time!' : 'You finished today. See you next time!';
+        startMsg.textContent = text;
+        speak(text);
+        return;
+      }
+      go('practice');
     },
   }, icon('play'), 'Start');
 
@@ -248,7 +267,7 @@ function homeScreen() {
     h('div', { class: 'topbar' },
       sayRow(greeting, { big: true }),
     ),
-    sayRow(ready ? 'Ready to practise?' : 'Your grown-up will help you start.'),
+    sayRow(!ready ? 'Your grown-up will help you start.' : doneToday ? 'All done for today. Well done!' : 'Ready to practise?'),
     start,
     startMsg,
     h('div', { class: 'card' },
@@ -323,7 +342,8 @@ function pinScreen() {
   return screen;
 }
 
-function parentScreen() {
+async function parentScreen() {
+  const toListen = await practice.pendingCount();
   const approved = words.filter((w) => progress[w.word]?.approved).length;
   const tricky = words.filter((w) => w.group === 'tricky').length;
   const counts = { learning: 0, practising: 0, secure: 0, mastered: 0 };
@@ -360,6 +380,22 @@ function parentScreen() {
     return card;
   }
 
+  function speechCard() {
+    const on = settings.speechCheck !== false;
+    const supported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    return h('section', { class: 'card' },
+      h('h2', {}, 'Speech check'),
+      h('p', {}, supported
+        ? `${on ? 'On' : 'Off'}. After your child reads a word, the phone guesses if it was right: a green light, or a gentle "let's listen" with a play button.`
+        : 'This browser has no speech check. Your child reads, then taps to hear the word and compare.'),
+      h('p', { class: 'note' }, 'It is only a first guess and often mishears children. It sends your child\'s voice to Google or Apple to work it out, and needs internet. With no internet it is skipped. Recordings themselves stay on this device.'),
+      supported ? h('button', {
+        class: 'btn secondary', type: 'button',
+        onclick: async () => { await saveSetting('speechCheck', !on); render(); },
+      }, on ? 'Turn speech check off' : 'Turn speech check on') : null,
+    );
+  }
+
   // Settings
   const nameInput = h('input', { type: 'text', id: 'set-name', autocomplete: 'off', maxlength: '24', value: settings.childName });
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -390,7 +426,7 @@ function parentScreen() {
               progress = await db.getAll('progress');
               applyFont();
               toast('Backup restored');
-              show(parentScreen());
+              render();
             },
           }, 'Replace'),
           h('button', { class: 'btn secondary', type: 'button', onclick: () => importArea.replaceChildren() }, 'Cancel'),
@@ -418,7 +454,7 @@ function parentScreen() {
       }
       await saveSetting('lastBackup', data.exportedAt);
       toast('Backup saved');
-      show(parentScreen());
+      render();
     } catch (e) {
       if (e?.name !== 'AbortError') toast('The backup could not be saved. Try again.');
     }
@@ -454,14 +490,16 @@ function parentScreen() {
     h('div', { class: 'grid2' },
       wordCheckCard(),
       h('section', { class: 'card' },
-        h('h2', {}, 'Recordings to review'), h('div', { class: 'stat' }, '0'), soon('Coming later'),
-        h('p', {}, 'Listen to your child read, then tap Yes or Not yet. Only your Yes moves a word on.'),
+        h('h2', {}, 'Recordings to review'), h('div', { class: 'stat' }, String(toListen)),
+        h('p', {}, 'Listen to your child read, then tap That was right or Not yet. Only your answer moves a word on.'),
+        h('button', { class: 'btn', type: 'button', onclick: () => go('listen') }, toListen ? 'Listen now' : 'Open recordings'),
       ),
       h('section', { class: 'card' },
         h('h2', {}, 'Words to approve'), h('div', { class: 'stat' }, `${words.length - approved}`),
         h('p', {}, `${words.length} words: ${tricky} tricky, ${words.length - tricky} regular. Check each word's sounds before your child meets it.`),
         h('a', { href: 'review/', class: 'btn secondary', style: 'display:inline-flex;align-items:center;justify-content:center;text-decoration:none' }, 'Open word review'),
       ),
+      speechCard(),
       h('section', { class: 'card' },
         h('h2', {}, 'Progress'),
         h('p', {}, `Learning ${counts.learning} · Practising ${counts.practising} · Secure ${counts.secure} · Mastered ${counts.mastered}`),
@@ -500,8 +538,8 @@ function parentScreen() {
 }
 
 // ---------- routing ----------
-const ROUTES = ['home', 'letters', 'pin', 'parent', 'setup', 'check'];
-const PARENT_ROUTES = ['parent', 'check'];
+const ROUTES = ['home', 'letters', 'pin', 'parent', 'setup', 'check', 'practice', 'listen'];
+const PARENT_ROUTES = ['parent', 'check', 'listen'];
 function go(route) {
   if (location.hash.slice(1) === route) render(); else location.hash = route;
 }
@@ -518,7 +556,7 @@ async function render() {
   if (PARENT_ROUTES.includes(route) && !parentUnlocked) route = 'pin';
   if (!PARENT_ROUTES.includes(route)) parentUnlocked = false;
 
-  const screens = { home: homeScreen, letters: lettersScreen, pin: pinScreen, parent: parentScreen, setup: setupScreen, check: check.checkScreen };
+  const screens = { home: homeScreen, letters: lettersScreen, pin: pinScreen, parent: parentScreen, setup: setupScreen, check: check.checkScreen, practice: practice.practiceScreen, listen: practice.listenScreen };
   const token = ++renderToken;
   let screen = screens[route]();
   if (screen instanceof Promise) screen = await screen;

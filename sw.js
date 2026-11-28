@@ -1,5 +1,5 @@
 // Keeps the app working offline. Bump VERSION whenever a cached file changes.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = `sightword-${VERSION}`;
 const FILES = [
   './',
@@ -10,6 +10,9 @@ const FILES = [
   'js/db.js',
   'js/speech.js',
   'js/check.js',
+  'js/practice.js',
+  'js/schedule.js',
+  'js/mic.js',
   'data/words.json',
   'data/sounds.json',
   'fonts/andika-latin-400-normal.woff2',
